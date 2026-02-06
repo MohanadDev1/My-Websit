@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mohanad Hani | Profile</title>
+
+    <!-- React & DOM -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        primary: '#3b82f6',
+                        accent: '#8b5cf6',
+                        dark: '#0f172a', /* Kept for legacy ref, but using slate-900 for dark mode usually */
+                    },
+                    animation: {
+                        'blob': 'blob 7s infinite',
+                        'fade-up': 'fadeUp 1s ease-out forwards',
+                        'morph': 'morph 8s ease-in-out infinite',
+                        'spin-slow': 'spin 12s linear infinite',
+                    },
+                    keyframes: {
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        fadeUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        morph: {
+                            '0%, 100%': { borderRadius: '60% 40% 30% 70% / 60% 30% 70% 40%' },
+                            '50%': { borderRadius: '30% 60% 70% 40% / 50% 60% 30% 60%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .glass {
+                @apply bg-slate-900/5 dark:bg-white/5 backdrop-blur-md border border-slate-900/10 dark:border-white/10 shadow-lg;
+            }
+            .text-gradient {
+                @apply bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent;
+            }
+            .glass-card {
+                @apply bg-slate-900/5 dark:bg-white/5 backdrop-blur-sm border border-slate-900/10 dark:border-white/10 rounded-2xl p-6 transition-all duration-300 hover:bg-slate-900/10 dark:hover:bg-white/10 hover:-translate-y-2 hover:shadow-xl hover:shadow-blue-500/10;
+            }
+        }
+        body {
+            font-family: 'Cairo', sans-serif;
+            @apply bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 transition-colors duration-300;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            @apply bg-slate-200 dark:bg-slate-900;
+        }
+        ::-webkit-scrollbar-thumb {
+            @apply bg-slate-400 dark:bg-slate-700;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            @apply bg-slate-500 dark:bg-slate-600;
+        }
+    </style>
+</head>
+
+<body class="overflow-x-hidden">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // --- Translations ---
+        const translations = {
+            ar: {
+                nav: { home: 'الرئيسية', about: 'عني', skills: 'مهاراتي', courses: 'الدورات', contact: 'تواصل معي' },
+                hero: {
+                    greeting: 'أهلاً بك، أنا',
+                    name: 'مهند هاني',
+                    title: 'مهندس برمجيات ومصمم جرافيك',
+                    desc: 'مطور شغوف، أدمج بين جمال التصميم وقوة البرمجة.',
+                    btnPrimary: 'تواصل معي',
+                    btnSecondary: 'المزيد عني'
+                },
+                about: {
+                    title: 'من أنا؟',
+                    p1: 'أنا **مهند هاني**، مهندس برمجيات (مستوى ثالث - جامعة تعز). لدي شغف كبير بتحليل وتصميم الأنظمة، وأحب تحويل الأفكار المعقدة إلى حلول برمجية بسيطة وفعالة.',
+                    p2: 'بجانب تخصصي البرمجي، أنا **مصمم جرافيك**، مما يمنحني نظرة فريدة للواجهات وتجربة المستخدم. حالياً، أوسع مداركي بدراسة **الأمن السيبراني** على أنظمة لينكس.',
+                    exp: 'المستوى الدراسي',
+                    level: 'المستوى الثالث',
+                    fields: 'مجالاتي',
+                    fieldsVal: 'تطوير وتصميم'
+                },
+                skills: {
+                    title: 'مهاراتي',
+                    progTitle: 'البرمجة والتطوير',
+                    designTitle: 'التصميم والإبداع',
+                    items: {
+                        csharp: { title: 'تطوير C#', desc: 'بناء تطبيقات قوية' },
+                        web: { title: 'تطوير الويب', desc: 'React, HTML, CSS, JS' },
+                        analysis: { title: 'تحليل الأنظمة', desc: 'هيكلة وتصميم الحلول' },
+                        security: { title: 'الأمن السيبراني', desc: 'حماية الأنظمة (Linux)' },
+                        design: { title: 'تصميم الجرافيك', desc: 'هويات بصرية، شعارات، بوسترات' },
+                        uiux: { title: 'تصميم UI/UX', desc: 'تصميم تجربة المستخدم' }
+                    }
+                },
+                courses: {
+                    title: 'الدورات التدريبية',
+                    elite: 'تدريب عملي على لغة C# - شركة Elite Soft',
+                    security: 'دورة الأمن السيبراني (نظام Linux) - تعليم ذاتي/أونلاين',
+                    marketing: 'التسويق الإلكتروني - خبرة سابقة وتسويق لعدة محلات تجارية',
+                    graphics: 'دبلوم جرافكس - معهد الاتصالات العام - صنعاء'
+                },
+                contact: {
+                    title: 'تواصل معي',
+                    desc: 'لنبدأ العمل على مشروعك القادم',
+                    name: 'الاسم',
+                    email: 'البريد',
+                    msg: 'الرسالة',
+                    send: 'إرسال',
+                    or: 'أو عبر الشبكات الاجتماعية'
+                }
+            },
+            en: {
+                nav: { home: 'Home', about: 'About', skills: 'Skills', courses: 'Courses', contact: 'Contact' },
+                hero: {
+                    greeting: 'Hello, I am',
+                    name: 'Mohanad Hani',
+                    title: 'Software Engineer & Graphic Designer',
+                    desc: 'Passionate developer, blending design beauty with coding power.',
+                    btnPrimary: 'Contact Me',
+                    btnSecondary: 'More About Me'
+                },
+                about: {
+                    title: 'Who Am I?',
+                    p1: 'I am **Mohanad Hani**, a Software Engineering student (3rd Year - Taiz University). I have a passion for System Analysis & Design, turning complex ideas into efficient software solutions.',
+                    p2: 'Besides coding, I am a **Graphic Designer**, giving me a unique perspective on UI/UX. Currently expanding my skills in **Cyber Security** on Linux systems.',
+                    exp: 'Academic Level',
+                    level: '3rd Level',
+                    fields: 'My Fields',
+                    fieldsVal: 'Dev & Design'
+                },
+                skills: {
+                    title: 'My Skills',
+                    progTitle: 'Programming & Dev',
+                    designTitle: 'Design & Creative',
+                    items: {
+                        csharp: { title: 'C# Development', desc: 'Robust App Dev' },
+                        web: { title: 'Web Development', desc: 'React, HTML, CSS, JS' },
+                        analysis: { title: 'System Analysis', desc: 'Architecture & Design' },
+                        security: { title: 'Cyber Security', desc: 'Linux & Network Sec' },
+                        design: { title: 'Graphic Design', desc: 'Ps, Ai, Brand Identity' },
+                        uiux: { title: 'UI/UX Design', desc: 'User Experience' }
+                    }
+                },
+                courses: {
+                    title: 'Training Courses',
+                    elite: 'C# Practical Training - Elite Soft Co.',
+                    security: 'Cyber Security Course (Linux) - Online',
+                    marketing: 'Digital Marketing Course',
+                    graphics: 'Graphics Diploma - General Telecommunications Institute - Sana\'a'
+                },
+                contact: {
+                    title: 'Get In Touch',
+                    desc: 'Let\'s build something great together',
+                    name: 'Name',
+                    email: 'Email',
+                    msg: 'Message',
+                    send: 'Send',
+                    or: 'Or via Social Media'
+                }
+            }
+        };
+
+        const Navbar = ({ lang, setLang, toggleTheme, theme, t }) => {
+            const [isOpen, setIsOpen] = useState(false);
+            const navLinks = [
+                { href: '#home', label: t.nav.home },
+                { href: '#about', label: t.nav.about },
+                { href: '#skills', label: t.nav.skills },
+                { href: '#courses', label: t.nav.courses },
+                { href: '#contact', label: t.nav.contact },
+            ];
+
+            return (
+                <nav className="fixed w-full z-50 px-4 md:px-8 py-3 bg-slate-50/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-slate-200 dark:border-white/5 transition-all duration-300">
+                    <div className="container mx-auto flex justify-between items-center">
+                        <img src={theme === 'dark' ? "my logo 2.png" : "my logo.png"} alt="Logo" className="h-10 md:h-16 w-auto object-contain" />
+
+                        {/* Desktop Menu */}
+                        <ul className="hidden lg:flex gap-8">
+                            {navLinks.map((link, i) => (
+                                <li key={i}>
+                                    <a href={link.href} className="text-slate-600 dark:text-slate-200 hover:text-primary transition font-semibold text-sm uppercase tracking-wider">{link.label}</a>
+                                </li>
+                            ))}
+                        </ul>
+
+                        <div className="flex items-center gap-2 md:gap-4">
+                            <button
+                                onClick={setLang}
+                                className="bg-slate-200/50 dark:bg-white/10 px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-primary hover:text-white transition-all text-slate-700 dark:text-white"
+                            >
+                                {lang === 'ar' ? 'English' : 'عربي'}
+                            </button>
+                            <button
+                                onClick={toggleTheme}
+                                className="bg-slate-200/50 dark:bg-white/10 p-2 rounded-lg hover:bg-primary/20 transition text-slate-700 dark:text-white"
+                            >
+                                {theme === 'dark' ? '☀️' : '🌙'}
+                            </button>
+
+                            {/* Mobile Menu Toggle */}
+                            <button
+                                className="lg:hidden text-2xl text-slate-700 dark:text-white p-1"
+                                onClick={() => setIsOpen(!isOpen)}
+                            >
+                                <i className={`fa-solid ${isOpen ? 'fa-xmark' : 'fa-bars-staggered'}`}></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    {/* Mobile Menu Overlay */}
+                    <div className={`lg:hidden absolute top-full left-0 w-full bg-slate-50 dark:bg-slate-900 border-b border-slate-200 dark:border-white/10 transition-all duration-300 overflow-hidden ${isOpen ? 'max-h-screen opacity-100 py-6' : 'max-h-0 opacity-0 py-0'}`}>
+                        <ul className="flex flex-col items-center gap-6">
+                            {navLinks.map((link, i) => (
+                                <li key={i} className="w-full text-center">
+                                    <a
+                                        href={link.href}
+                                        onClick={() => setIsOpen(false)}
+                                        className="text-lg font-bold text-slate-600 dark:text-slate-200 block py-2 hover:text-primary transition"
+                                    >
+                                        {link.label}
+                                    </a>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </nav>
+            );
+        };
+
+        const Hero = ({ t, lang }) => {
+            return (
+                <section id="home" className="min-h-screen flex items-center justify-center pt-20 px-4 relative overflow-hidden">
+                    {/* Background Animation */}
+                    <div className="absolute top-0 left-0 w-full h-full -z-10 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+                        <div className="absolute top-20 left-1/4 w-72 h-72 bg-primary/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob"></div>
+                        <div className="absolute top-40 right-1/4 w-72 h-72 bg-accent/20 rounded-full mix-blend-multiply filter blur-3xl opacity-70 animate-blob" style={{ animationDelay: '2s' }}></div>
+                    </div>
+
+                    <div className="container mx-auto max-w-6xl grid md:grid-cols-2 gap-12 items-center">
+                        <div className={`text-center ${lang === 'ar' ? 'md:text-right' : 'md:text-left'} order-2 md:order-1 animate-fade-up`}>
+                            <span className="text-primary font-bold text-lg mb-2 block">{t.hero.greeting}</span>
+                            <h1 className="text-4xl md:text-6xl font-bold mb-4 text-gradient py-2">
+                                {t.hero.name}
+                            </h1>
+                            <h2 className="text-lg md:text-2xl text-slate-500 dark:text-slate-400 mb-6">{t.hero.title}</h2>
+                            <p className="text-base md:text-lg text-slate-600 dark:text-slate-300 mb-8 leading-relaxed max-w-lg mx-auto md:mx-0">
+                                {t.hero.desc}
+                            </p>
+                            <div className="flex gap-4 justify-center md:justify-start">
+                                <a href="#contact" className="bg-primary hover:bg-blue-600 text-white px-8 py-3 rounded-full font-bold transition shadow-lg shadow-blue-500/30">
+                                    {t.hero.btnPrimary}
+                                </a>
+                                <a href="#about" className="border border-primary text-primary hover:bg-primary/10 px-8 py-3 rounded-full font-bold transition">
+                                    {t.hero.btnSecondary}
+                                </a>
+                            </div>
+                        </div>
+
+                        <div className="relative order-1 md:order-2 flex justify-center scale-90 md:scale-100">
+                            <div className="absolute inset-0 bg-gradient-to-tr from-primary to-accent opacity-30 rounded-[60%_40%_30%_70%/60%_30%_70%_40%] animate-morph blur-xl w-64 h-64 md:w-80 md:h-80 mx-auto"></div>
+                            <img
+                                src="Me.jpg"
+                                alt="Profile"
+                                className="relative w-64 h-64 md:w-96 md:h-96 object-cover object-top rounded-[60%_40%_30%_70%/60%_30%_70%_40%] border-4 border-white/10 shadow-2xl animate-morph z-10"
+                            />
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const About = ({ t }) => {
+            const renderText = (text) => {
+                // Simple markdown-like bold parser
+                return text.split('**').map((chunk, i) =>
+                    i % 2 === 1 ? <strong key={i} className="text-primary">{chunk}</strong> : chunk
+                );
+            };
+
+            return (
+                <section id="about" className="py-16 md:py-24 px-4 overflow-hidden">
+                    <div className="container mx-auto max-w-5xl glass-card relative overflow-hidden">
+                        <h2 className="text-3xl md:text-4xl font-bold mb-8 md:mb-12 text-center text-gradient">{t.about.title}</h2>
+                        <div className="grid lg:grid-cols-3 gap-8 md:gap-12 items-center">
+                            <div className="lg:col-span-2 text-base md:text-lg text-slate-600 dark:text-slate-300 leading-relaxed space-y-4">
+                                <p>{renderText(t.about.p1)}</p>
+                                <p>{renderText(t.about.p2)}</p>
+                            </div>
+                            <div className="flex flex-col gap-4">
+                                <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl text-center border border-slate-200 dark:border-white/10">
+                                    <span className="block text-3xl font-bold text-accent">{t.about.level}</span>
+                                    <span className="text-sm text-slate-500 dark:text-slate-400">{t.about.exp}</span>
+                                </div>
+                                <div className="bg-slate-100 dark:bg-white/5 p-4 rounded-xl text-center border border-slate-200 dark:border-white/10">
+                                    <span className="block text-xl font-bold text-accent">{t.about.fieldsVal}</span>
+                                    <span className="text-sm text-slate-500 dark:text-slate-400">{t.about.fields}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const SkillCard = ({ icon, title, desc, colorClass, glowColor, delay }) => (
+            <div
+                className={`glass-card relative flex flex-col items-center text-center p-8 group border-transparent hover:border-white/20 transition-all duration-500 animate-fade-up overflow-hidden`}
+                style={{ animationDelay: delay }}
+            >
+                {/* Glow Effect */}
+                <div className={`absolute -inset-1 bg-gradient-to-r ${glowColor} opacity-0 group-hover:opacity-20 blur-xl transition-opacity duration-500`}></div>
+
+                {/* Decorative Icon Background */}
+                <div className={`relative w-24 h-24 mb-6 flex items-center justify-center rounded-3xl bg-slate-100 dark:bg-white/5 border border-slate-200 dark:border-white/10 group-hover:bg-slate-200 dark:group-hover:bg-white/10 transition-colors duration-300`}>
+                    <div className={`text-5xl ${colorClass} transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6`}>
+                        <i className={icon}></i>
+                    </div>
+                </div>
+
+                <h3 className="font-extrabold text-xl mb-3 text-slate-800 dark:text-white tracking-tight group-hover:text-primary transition-colors cursor-default">
+                    {title}
+                </h3>
+
+                <p className="text-sm text-slate-500 dark:text-slate-400 leading-relaxed font-medium">
+                    {desc}
+                </p>
+
+                {/* Bottom line accent */}
+                <div className={`absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r ${glowColor} transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 origin-center`}></div>
+            </div>
+        );
+
+        const Skills = ({ t }) => {
+            return (
+                <section id="skills" className="py-24 md:py-32 px-4 relative bg-slate-50 dark:bg-slate-900/50 overflow-hidden text-right" dir="rtl">
+                    {/* Decorative blobs */}
+                    <div className="absolute top-0 right-0 w-96 h-96 bg-primary/5 rounded-full blur-3xl -mr-48"></div>
+                    <div className="absolute bottom-0 left-0 w-96 h-96 bg-accent/5 rounded-full blur-3xl -ml-48"></div>
+
+                    <div className="container mx-auto max-w-6xl relative z-10">
+                        <div className="text-center mb-20 animate-fade-up">
+                            <h2 className="text-4xl md:text-5xl font-extrabold mb-6 text-gradient">{t.skills.title}</h2>
+                            <div className="w-24 h-1.5 bg-gradient-to-r from-primary to-accent mx-auto rounded-full"></div>
+                        </div>
+
+                        <div className="mb-24">
+                            <div className="flex items-center gap-4 mb-10 overflow-hidden group">
+                                <h3 className="text-2xl md:text-3xl font-bold text-slate-800 dark:text-white flex-shrink-0 group-hover:translate-x-[-8px] transition-transform duration-300">
+                                    <span className="text-primary ml-3">/</span>{t.skills.progTitle}
+                                </h3>
+                                <div className="h-[2px] w-full bg-gradient-to-l from-primary/30 to-transparent"></div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                                <SkillCard icon="fa-brands fa-microsoft" title={t.skills.items.csharp.title} desc={t.skills.items.csharp.desc} colorClass="text-purple-500" glowColor="from-purple-500 to-indigo-500" delay="0s" />
+                                <SkillCard icon="fa-solid fa-code" title={t.skills.items.web.title} desc={t.skills.items.web.desc} colorClass="text-yellow-500" glowColor="from-yellow-500 to-orange-500" delay="0.1s" />
+                                <SkillCard icon="fa-solid fa-gears" title={t.skills.items.analysis.title} desc={t.skills.items.analysis.desc} colorClass="text-emerald-500" glowColor="from-emerald-500 to-teal-500" delay="0.2s" />
+                                <SkillCard icon="fa-solid fa-shield-halved" title={t.skills.items.security.title} desc={t.skills.items.security.desc} colorClass="text-rose-500" glowColor="from-rose-500 to-red-500" delay="0.3s" />
+                            </div>
+                        </div>
+
+                        <div>
+                            <div className="flex items-center gap-4 mb-10 overflow-hidden group">
+                                <h3 className="text-2xl md:text-3xl font-bold text-slate-800 dark:text-white flex-shrink-0 group-hover:translate-x-[-8px] transition-transform duration-300">
+                                    <span className="text-accent ml-3">/</span>{t.skills.designTitle}
+                                </h3>
+                                <div className="h-[2px] w-full bg-gradient-to-l from-accent/30 to-transparent"></div>
+                            </div>
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                                <SkillCard icon="fa-solid fa-palette" title={t.skills.items.design.title} desc={t.skills.items.design.desc} colorClass="text-pink-500" glowColor="from-pink-500 to-rose-400" delay="0.4s" />
+                                <SkillCard icon="fa-solid fa-pen-nib" title={t.skills.items.uiux.title} desc={t.skills.items.uiux.desc} colorClass="text-sky-500" glowColor="from-sky-500 to-blue-400" delay="0.5s" />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Courses = ({ t }) => {
+            const courseList = [
+                { title: t.courses.elite, icon: 'fa-solid fa-building', color: 'from-blue-500 to-cyan-500', delay: '0s' },
+                { title: t.courses.graphics, icon: 'fa-solid fa-palette', color: 'from-indigo-500 to-purple-500', delay: '0.1s' },
+                { title: t.courses.security, icon: 'fa-solid fa-user-secret', color: 'from-red-500 to-orange-500', delay: '0.2s' },
+                { title: t.courses.marketing, icon: 'fa-solid fa-bullhorn', color: 'from-yellow-400 to-orange-400', delay: '0.3s' },
+            ];
+
+            return (
+                <section id="courses" className="py-24 px-4 relative overflow-hidden">
+                    <div className="container mx-auto max-w-6xl relative z-10">
+                        <h2 className="text-4xl font-bold mb-16 text-center text-gradient">{t.courses.title}</h2>
+
+                        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                            {courseList.map((course, i) => (
+                                <div
+                                    key={i}
+                                    className="glass-card group relative flex flex-col items-center text-center p-8 overflow-hidden animate-fade-up"
+                                    style={{ animationDelay: course.delay }}
+                                >
+                                    {/* Decorative background circle */}
+                                    <div className={`absolute -top-10 -right-10 w-32 h-32 bg-gradient-to-br ${course.color} opacity-10 rounded-full group-hover:scale-150 transition-transform duration-500`}></div>
+
+                                    <div className={`w-20 h-20 rounded-2xl bg-gradient-to-br ${course.color} flex items-center justify-center text-white text-3xl mb-6 shadow-lg shadow-black/10 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-3`}>
+                                        <i className={course.icon}></i>
+                                    </div>
+
+                                    <h3 className="text-xl font-bold text-slate-800 dark:text-white leading-tight">
+                                        {course.title.split(' - ')[0]}
+                                    </h3>
+
+                                    <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/10 w-full text-sm text-slate-500 dark:text-slate-400">
+                                        {course.title.split(' - ')[1] || ''}
+                                    </div>
+
+                                    <div className="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r transition-all duration-300 transform scale-x-0 group-hover:scale-x-100 origin-left" style={{ backgroundImage: `linear-gradient(to right, var(--tw-gradient-stops))` }}>
+                                        <div className={`h-full bg-gradient-to-r ${course.color}`}></div>
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Contact = ({ t }) => {
+            const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+            const [status, setStatus] = useState('idle'); // idle, sending, success
+
+            const handleChange = (e) => {
+                setFormData({ ...formData, [e.target.name]: e.target.value });
+            };
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setStatus('sending');
+
+                // Simulate sending delay then open mail client
+                setTimeout(() => {
+                    const subject = `New Message from ${formData.name}`;
+                    const body = `Name: ${formData.name}%0D%0AEmail: ${formData.email}%0D%0A%0D%0AMessage:%0D%0A${formData.message}`;
+
+                    // Replace 'your-email@example.com' with your actual email
+                    window.location.href = `mailto:hani.rdwani@taiz.edu.ye?subject=${subject}&body=${body}`;
+
+                    setStatus('success');
+                    setFormData({ name: '', email: '', message: '' });
+
+                    // Reset success message after 5 seconds
+                    setTimeout(() => setStatus('idle'), 5000);
+                }, 1500);
+            };
+
+            return (
+                <section id="contact" className="py-16 md:py-24 px-4 bg-slate-100/50 dark:bg-black/20 relative overflow-hidden">
+                    <div className="container mx-auto max-w-4xl glass-card relative z-10">
+                        <div className="text-center mb-10">
+                            <h2 className="text-3xl font-bold mb-2 text-gradient">{t.contact.title}</h2>
+                            <p className="text-slate-500 dark:text-slate-400">{t.contact.desc}</p>
+                        </div>
+
+                        {status === 'success' ? (
+                            <div className="text-center py-10 animate-fade-up">
+                                <div className="text-6xl text-green-500 mb-4"><i className="fa-solid fa-circle-check"></i></div>
+                                <h3 className="text-2xl font-bold text-slate-800 dark:text-white mb-2">
+                                    {t === translations.ar ? 'شكراً لك!' : 'Thank You!'}
+                                </h3>
+                                <p className="text-slate-500 dark:text-slate-400">
+                                    {t === translations.ar ? 'تم استلام رسالتك بنجاح.' : 'Your message has been sent successfully.'}
+                                </p>
+                            </div>
+                        ) : (
+                            <form onSubmit={handleSubmit} className="max-w-xl mx-auto space-y-4 relative">
+                                {status === 'sending' && (
+                                    <div className="absolute inset-0 bg-white/50 dark:bg-black/50 backdrop-blur-sm z-10 flex items-center justify-center rounded-lg">
+                                        <div className="animate-spin text-4xl text-primary"><i className="fa-solid fa-spinner"></i></div>
+                                    </div>
+                                )}
+
+                                <input
+                                    type="text"
+                                    name="name"
+                                    value={formData.name}
+                                    onChange={handleChange}
+                                    placeholder={t.contact.name}
+                                    required
+                                    className="w-full bg-white dark:bg-dark/50 border border-slate-200 dark:border-white/10 rounded-lg p-3 focus:border-primary focus:outline-none transition text-slate-800 dark:text-white"
+                                />
+                                <input
+                                    type="email"
+                                    name="email"
+                                    value={formData.email}
+                                    onChange={handleChange}
+                                    placeholder={t.contact.email}
+                                    required
+                                    className="w-full bg-white dark:bg-dark/50 border border-slate-200 dark:border-white/10 rounded-lg p-3 focus:border-primary focus:outline-none transition text-slate-800 dark:text-white"
+                                />
+                                <textarea
+                                    name="message"
+                                    rows="4"
+                                    value={formData.message}
+                                    onChange={handleChange}
+                                    placeholder={t.contact.msg}
+                                    required
+                                    className="w-full bg-white dark:bg-dark/50 border border-slate-200 dark:border-white/10 rounded-lg p-3 focus:border-primary focus:outline-none transition text-slate-800 dark:text-white"
+                                ></textarea>
+                                <button
+                                    type="submit"
+                                    className="w-full bg-primary hover:bg-blue-600 text-white font-bold py-3 rounded-lg transition shadow-lg flex justify-center items-center gap-2"
+                                >
+                                    {t.contact.send} <i className="fa-regular fa-paper-plane"></i>
+                                </button>
+                            </form>
+                        )}
+
+                        <div className="mt-12 text-center">
+                            <p className="text-slate-500 dark:text-slate-400 mb-6">{t.contact.or}</p>
+                            <div className="flex justify-center gap-6">
+                                <a href="https://wa.me/967773030064" target="_blank" className="text-3xl text-green-500 hover:scale-110 transition"><i className="fa-brands fa-whatsapp"></i></a>
+                                <a href="https://instagram.com/99i.g" target="_blank" className="text-3xl text-pink-500 hover:scale-110 transition"><i className="fa-brands fa-instagram"></i></a>
+                                <a href="#" className="text-3xl text-blue-600 hover:scale-110 transition"><i className="fa-brands fa-facebook"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => (
+            <footer className="py-6 text-center text-slate-500 text-sm border-t border-slate-200 dark:border-white/5 bg-slate-50 dark:bg-slate-900 transition-colors duration-300">
+                <p>&copy; 2024 Mohanad Hani.</p>
+            </footer>
+        );
+
+        // --- Main App ---
+        const App = () => {
+            const [lang, setLangState] = useState('ar');
+            const [theme, setTheme] = useState('dark');
+
+            useEffect(() => {
+                if (theme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            }, [theme]);
+
+            const toggleLang = () => {
+                const newLang = lang === 'ar' ? 'en' : 'ar';
+                setLangState(newLang);
+                document.documentElement.lang = newLang;
+                document.documentElement.dir = newLang === 'ar' ? 'rtl' : 'ltr';
+            };
+
+            const toggleTheme = () => {
+                setTheme(prev => prev === 'dark' ? 'light' : 'dark');
+            };
+
+            return (
+                <div className="min-h-screen transition-colors duration-300">
+                    <Navbar lang={lang} setLang={toggleLang} toggleTheme={toggleTheme} theme={theme} t={translations[lang]} />
+                    <Hero t={translations[lang]} lang={lang} />
+                    <About t={translations[lang]} />
+                    <Skills t={translations[lang]} />
+                    <Courses t={translations[lang]} />
+                    <Contact t={translations[lang]} />
+                    <Footer />
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
