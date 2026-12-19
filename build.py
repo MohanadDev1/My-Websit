@@ -1,11 +1,13 @@
 """Rebuild the bilingual pages with Python 3.9+. No external dependencies."""
 from pathlib import Path
 import json
+from jadeed import case_study
 out=Path(__file__).resolve().parent
 github='https://github.com/MohanadDev1'
 email='hani.rdwani@taiz.edu.ye'
 whatsapp='https://wa.me/967773030064'
 icons={
+'mobile':'<rect x="5" y="2" width="14" height="20" rx="3"/><path d="M10 5h4M11 19h2"/>',
 'case':'<rect x="3" y="7" width="18" height="14" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12q9 5 18 0M12 12v3"/>',
 'cv':'<path d="M7 3h7l5 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2ZM14 3v6h5M9 13h6M9 17h4"/>',
 'globe':'<circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M3 12h18"/>',
@@ -49,22 +51,29 @@ def page(ar,case):
  def t(a,b):return a if ar else b
  lang=t('ar','en')
  name=t('مهند هاني','Mohanad Hani')
- role=t('مطوّر ويب ومصمّم واجهات','Web developer & UI designer')
+ role=t('مطوّر ويب وتطبيقات موبايل','Web & mobile developer')
  home=t('index.html','en.html')
  story=t('dalilak.html','dalilak-en.html')
+ market=t('jadeed.html','jadeed-en.html')
  switch=t('dalilak-en.html','dalilak.html') if case else t('en.html','index.html')
+ if case=='jadeed':
+  story=market
+  switch=t('jadeed-en.html','jadeed.html')
  base=home if case else ''
- desc=t('مهند هاني، مطوّر ويب وطالب هندسة برمجيات بجامعة تعز. من أعمالي منصة دليلك وتطبيقات ويب عربية وثنائية اللغة.','Mohanad Hani, web developer and software engineering student at Taiz University. Explore Dalilak and my Arabic and bilingual web projects.')
+ desc=t('مهند هاني، مطوّر ويب وتطبيقات موبايل باستخدام Flutter وDart. تعرّف على دليلك وكيف أقود فريق جديد بمنهجية Agile.','Mohanad Hani, web and mobile developer using Flutter and Dart. Explore Dalilak and how I lead the Jadeed Market team with Agile.')
  title=name+' | '+role
  if case:
   title=t('دليلك | دراسة حالة بقلم مهند هاني','Dalilak | A case study by Mohanad Hani')
   desc=t('كيف طوّر فريق سوفت ديفز منصة للخدمات في اليمن، ودوري في ربط الواجهات والطلبات والمحادثة.','How SoftDevs built a local services marketplace in Yemen and my role in its web application, assistant and order chat.')
+ if case=='jadeed':
+  title=t('جديد | كيف أقود فريق تطوير تطبيق موبايل بمنهجية Agile','Jadeed Market | Leading an Agile mobile team')
+  desc=t('من قصص المستخدمين إلى خطة تنفيذ تطبيق جديد باستخدام Flutter وDart. دراسة حالة يشرح فيها مهند هاني قرارات الفريق ومراجعاته.','Mohanad Hani on leading Jadeed Market, from user stories and design reviews to a Flutter and Dart development plan.')
  nav=[('home',t('الرئيسية','Home')),('work',t('مشاريعي','Projects')),('about',t('عنّي','About')),('skills',t('مهاراتي','Skills')),('contact',t('تواصل معي','Contact'))]
  links=''.join(f'<a href="{base}#{k}">{v}</a>' for k,v in nav)
  cv=f'<a class="btn outline" href="Mohanad-Hani-CV.pdf" download>{icon("cv")}{t("السيرة الذاتية","Résumé")} <small>{t("EN","PDF")}</small></a>'
  source=lambda repo:ext(github+'/'+repo,icon('git')+'GitHub')
  live=ext('https://dalilak-ye.vercel.app/',icon('globe')+t('زيارة دليلك','Visit Dalilak'))
- schema={'@context':'https://schema.org','@type':'Person','name':'Mohanad Hani','alternateName':'مهند هاني','sameAs':[github],'jobTitle':'Web developer and UI designer','affiliation':{'@type':'CollegeOrUniversity','name':'Taiz University'}}
+ schema={'@context':'https://schema.org','@type':'Person','name':'Mohanad Hani','alternateName':'مهند هاني','sameAs':[github],'jobTitle':'Web and mobile developer','affiliation':{'@type':'CollegeOrUniversity','name':'Taiz University'}}
  head=f'''<!doctype html>
 <html lang="{lang}" dir="{t('rtl','ltr')}">
 <head>
@@ -102,6 +111,7 @@ def page(ar,case):
 {ext(github+'/My-Websit',icon('code')+t('مستودع الموقع الشخصي','Portfolio repository'))}
 <a href="#home">{t('أعلى الصفحة','Back to top')}</a></div></footer>
 </body></html>'''
+ if case=='jadeed': return head+case_study(t,home,tags,icon)+tail
  stack=tags('Next.js','TypeScript','Supabase','PostgreSQL')
  shots=f'''<div class="shots" aria-hidden="true"><img src="assets/dalilak-4.webp" width="716" height="1235" alt=""><img src="assets/dalilak-5.webp" width="679" height="901" alt=""></div>'''
  if case:
@@ -120,6 +130,7 @@ def page(ar,case):
   <div class="row">{ext(github+'/Dalilak/blob/main/docs/ARCHITECTURE.md',icon('code')+t('اقرأ توثيق البنية','Read the architecture notes'))}<a class="btn" href="{home}#contact">{t('تواصل معي','Contact me')}</a></div></section></article>'''+tail
  skills=[
  ('code','تطوير الواجهات','Front-end development','أبني واجهات عربية وإنجليزية تتكيّف مع اتجاه القراءة وحجم الشاشة.','I build Arabic and English interfaces that adapt to reading direction and screen size.','React · Next.js · TypeScript'),
+ ('mobile','تطبيقات الموبايل','Mobile development','أطوّر تطبيقات الموبايل باستخدام Flutter ولغة Dart، وأصمّم مسارات تراعي سهولة التنقّل على الهاتف.','I build mobile apps with Flutter and Dart, designing flows for small screens and touch navigation.','Flutter · Dart'),
  ('db','تحليل الأنظمة','Systems analysis','أحدّد أدوار المستخدمين ومراحل الطلب، ثم أربط الواجهة بإجراءات الخادم والبيانات.','I map user roles and request states, then connect the interface to server actions and data.','Supabase · PostgreSQL · C#'),
  ('pen','التصميم البصري','Visual design','أحوّل الهوية البصرية إلى خطوط وألوان ومكوّنات واضحة ومتّسقة.','I translate a brand into typography, color and reusable interface components.','UI/UX · Branding')]
  columns=''.join(f'<article>{icon(n)}<h3>{t(a,b)}</h3><p>{t(c,d)}</p><bdi dir="ltr">{e}</bdi></article>' for n,a,b,c,d,e in skills)
@@ -130,7 +141,7 @@ def page(ar,case):
 <div class="kicker">{t('مرحبًا، أنا','Hello, I’m')}</div>
 <h1>{name}<span>.</span></h1>
 <h2>{role}</h2>
-<p>{t('أبني تطبيقات ويب بالعربية والإنجليزية. في «دليلك» ربطتُ واجهات البحث والطلب بالمحادثة، ليتابع العميل طلبه حتى التسليم.','I build web apps in Arabic and English. For Dalilak, I connected service discovery, requests and chat so customers can follow an order through delivery.')}</p>
+<p>{t('أصمّم واجهات الويب وأطوّر تطبيقات الموبايل باستخدام Flutter وDart. قدتُ تطوير «دليلك»، وأقود اليوم فريق «جديد» لبناء سوق إلكترونية متعدّدة التجّار.','I design web interfaces and build mobile apps with Flutter and Dart. I led development on Dalilak and now lead the team building Jadeed Market, a multi-vendor marketplace.')}</p>
 <div class="row"><a class="btn" href="#work">{icon('case')}{t('استكشف مشاريعي','View projects')}</a>{cv}</div>
 <div class="meta"><span>{icon('pin')}{t('تعز، اليمن','Taiz, Yemen')}</span>{ext(github,icon('git')+'GitHub')}<a href="#contact">{icon('mail')}{t('تواصل معي','Get in touch')}</a></div>
 </div>
@@ -157,7 +168,10 @@ def page(ar,case):
 </svg>
 <div><div class="kicker">{t('قيد التطوير','In development')}</div>
 <h3>{t('منصة جديد','Jadeed Market')}</h3>
-<p>{t('أقود فريق تطوير «جديد»، منصة تجارة إلكترونية متعدّدة التجّار. نبني تجربة تتيح للعميل اكتشاف المتاجر القريبة والبحث عن المنتجات ومتابعة طلبه، وللتاجر إدارة متجره ومنتجاته والطلبات الواردة.','I lead the team building Jadeed, a multi-vendor marketplace. We’re developing tools for customers to discover nearby stores, search for products and track orders, and for merchants to manage storefronts, products and incoming orders.')}</p></div>
+<p>{t('أقود فريق تطوير «جديد»، منصة تربط العملاء بالمتاجر القريبة. قسّمنا العمل إلى قصص مستخدمين، وراجعتُ مخططات الفريق قبل دمجها. نخطط لتنفيذ تطبيق الموبايل باستخدام Flutter وDart.','I lead the team building Jadeed Market to connect shoppers with nearby stores. We broke the work into user stories, and I reviewed the team’s diagrams before merging them. We plan to build the mobile app with Flutter and Dart.')}</p>
+{tags('Agile','Flutter','Dart','UML')}
+<div class="row"><a class="btn" href="{market}">{t('كيف أقود الفريق بمنهجية Agile','How I lead the Agile team')}</a>
+<a class="link" href="{market}#plan">{t('خطة تطوير التطبيق','Mobile roadmap')}</a></div></div>
 </article>
 <div class="pair">
 <article>{emblem(False)}<div class="kicker">{t('موقع تسويقي','Marketing site')}</div><h3 dir="ltr">EMT</h3>
@@ -181,6 +195,5 @@ def page(ar,case):
 <span id="status" role="status"></span>
 <div class="row">{ext(whatsapp,t('واتساب','WhatsApp'),'btn')}{ext(github,icon('git')+'GitHub')}{ext('https://instagram.com/99i.g',t('إنستغرام','Instagram'))}</div></div></div></section>'''+tail
 for ar in (True,False):
- for case in (False,True):
-  filename=('dalilak.html' if ar else 'dalilak-en.html') if case else ('index.html' if ar else 'en.html')
+ for case, filename in [(None,'index.html' if ar else 'en.html'),('dalilak','dalilak.html' if ar else 'dalilak-en.html'),('jadeed','jadeed.html' if ar else 'jadeed-en.html')]:
   (out/filename).write_text(page(ar,case),encoding='utf8')

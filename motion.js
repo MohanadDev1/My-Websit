@@ -52,7 +52,7 @@
         }
       }
     }, {rootMargin: '0px 0px -4% 0px', threshold: .04});
-    document.querySelectorAll('.headline,.featured .copy,.shots,.jadeed,.pair article,.about>div,.about dl,.skills article,.contact>div,.step>div,.step>a,.end')
+    document.querySelectorAll('.headline,.featured .copy,.shots,.jadeed,.pair article,.about>div,.about dl,.skills article,.contact>div,.step>div,.step>a,.end,.roles,.timeline li,.example>div')
       .forEach(node => observer.observe(node));
     motion.addEventListener('change', () => observer.disconnect(), {once: true});
   }

@@ -63,12 +63,14 @@ if (links.length) {
   highlight();
   window.addEventListener('scroll',highlight,{passive:true});
   window.addEventListener('resize',highlight);
-  function syncLanguage() {
-    lang.setAttribute('href',target + (links.some(l => l.hash === location.hash) ? location.hash : ''));
-  }
-  syncLanguage();
-  window.addEventListener('hashchange',syncLanguage);
 }
+// Keep the equivalent section when switching between Arabic and English.
+function syncLanguage() {
+  const id = location.hash.slice(1);
+  lang.setAttribute('href', target + (id && document.getElementById(id) ? location.hash : ''));
+}
+syncLanguage();
+window.addEventListener('hashchange', syncLanguage);
 if (copy && navigator.clipboard?.writeText) {
   copy.hidden = false;
   copy.onclick = async () => {

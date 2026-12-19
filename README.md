@@ -1,6 +1,6 @@
 # Mohanad Hani · مهند هاني
 
-Bilingual web development and UI design portfolio. Jadeed is a team project in development. Explore [Dalilak](https://dalilak-ye.vercel.app/), [EMT](https://github.com/MohanadDev1/EMT-Website) and [CoderaTube](https://github.com/MohanadDev1/CoderaTube).
+Bilingual web, mobile and UI design portfolio. Read about [Jadeed Market](jadeed-en.html) and the team’s Agile process for planning a Flutter and Dart app. Explore [Dalilak](https://dalilak-ye.vercel.app/), [EMT](https://github.com/MohanadDev1/EMT-Website) and [CoderaTube](https://github.com/MohanadDev1/CoderaTube).
 
 ## Local preview
 
@@ -14,7 +14,7 @@ Visit http://localhost:8000/ in your browser. The committed pages work on static
 
 ## Edit and verify
 
-Use Python 3.9 or newer. Change shared copy and markup in `build.py`, then regenerate and check all four pages:
+Use Python 3.9 or newer. Change shared copy and markup in `build.py` and the Jadeed case study in `jadeed.py`, then regenerate and check all six pages:
 
 ```sh
 python build.py
