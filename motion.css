@@ -1,0 +1,84 @@
+/* Lines sit behind the photo. All artwork remains visible at rest. */
+.waves {
+  position:absolute; width:214%; height:114%; left:-57%; top:-7%; z-index:-3;
+  color:var(--mint); opacity:.28; pointer-events:none;
+  mask-image:linear-gradient(90deg,transparent,#000 22%,#000 74%,transparent);
+}
+.light .waves{opacity:.22}
+.pair article{position:relative;isolation:isolate}
+.emblem{position:absolute;inset-inline-end:7%;top:10%;width:22%;max-width:118px;color:var(--mint);opacity:.85}
+.bars path,.speaker,.echo{transform-origin:center;transform-box:fill-box}
+@media(max-width:700px){.waves{width:248%;left:-74%}.emblem{width:21%;top:8%}}
+@media(prefers-reduced-motion:no-preference){
+  .waves path{stroke-dasharray:1;animation:trace 1.65s cubic-bezier(.27,.55,.17,1) backwards}
+  .waves path:nth-child(3n){animation-delay:.14s}
+  .waves path:nth-child(3n+1){animation-delay:.28s}
+  @keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+  .bio h1 span{display:inline-block;animation:punctuate .8s .38s both}
+  @keyframes punctuate{
+    0%{opacity:0;transform:translateY(-.45em)}
+    45%,85%{opacity:1;transform:translateY(0)}
+    65%{transform:translateY(-.13em)}
+  }
+  .visual .symbol,.visual .waves,.frame,.shots img,.step img,.skills .icon,.emblem{
+    transition:translate .58s cubic-bezier(.16,.7,.22,1),rotate .58s cubic-bezier(.16,.7,.22,1),scale .58s cubic-bezier(.16,.7,.22,1);
+  }
+  .visual .waves{translate:calc(var(--dx,0px) * -1.45) calc(var(--dy,0px) * -1.45)}
+  .visual .symbol{translate:var(--dx,0px) var(--dy,0px)}
+  .frame{translate:calc(var(--dx,0px) * .26) calc(var(--dy,0px) * .26)}
+  .pair article{transition:border-color .35s,transform .4s}
+  .pair article:before{
+    content:"";position:absolute;inset:0;opacity:0;pointer-events:none;z-index:-1;
+    background:radial-gradient(260px circle at var(--spot-x,50%) var(--spot-y,50%),#06a3ac27,transparent);
+    transition:opacity .32s
+  }
+  .pair article:focus-within:before{opacity:1}
+  .pair article:focus-within{border-color:var(--mint)}
+  .arrived .bars path{animation:pulse .8s var(--beat) 2 ease-in-out}
+  .arrived .echo{animation:echo .8s .2s 2 ease-out}
+  @keyframes pulse{0%,100%{scale:1 1}45%{scale:1 .3}75%{scale:1 1.18}}
+  @keyframes echo{0%{translate:-5px 0;opacity:0}40%{opacity:1}100%{translate:4px 0;opacity:.4}}
+  .btn{position:relative;overflow:hidden}
+  .btn:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 34%,#ffffff52,transparent 66%);transform:translateX(-110%)}
+  .btn:is(:hover,:focus-visible):after{transform:translateX(110%);transition:transform .7s}
+  .btn:active{transform:scale(.96)}
+  nav a[aria-current]:after{animation:underline .35s ease-out}
+  @keyframes underline{from{transform:scaleX(.05)}}
+  .interactive nav.open{animation:show-menu .28s ease-out}
+  @keyframes show-menu{from{opacity:.2;transform:translateY(-9px)}}
+  ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+  ::view-transition-new(root){animation:theme-sweep .54s cubic-bezier(.35,.12,.16,1) both}
+  @keyframes theme-sweep{
+    from{clip-path:circle(0 at var(--switch-x) var(--switch-y))}
+    to{clip-path:circle(150vmax at var(--switch-x) var(--switch-y))}
+  }
+  @supports(animation-timeline:scroll()){
+    header:after{content:"";position:absolute;inset-inline:0;bottom:-1px;height:2px;background:var(--mint);transform-origin:left;animation:reading linear both;animation-timeline:scroll(root)}
+    [dir=rtl] header:after{transform-origin:right}
+    @keyframes reading{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  }
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  .pair article:hover{border-color:var(--mint);transform:translateY(-4px)}
+  .pair article:hover:before{opacity:1}
+  .emblem{translate:var(--dx,0px) var(--dy,0px)}
+  .pair article:hover .bars path{animation:pulse .65s var(--beat) 3 ease-in-out reverse}
+  .pair article:hover .speaker{animation:announce .55s ease-in-out}
+  @keyframes announce{40%{rotate:-12deg;scale:1.08}}
+  .shots:hover img:first-child{translate:calc(-8% - var(--dx,0px)) calc(-3% - var(--dy,0px));rotate:-3deg}
+  .shots:hover img+img{translate:calc(6% + var(--dx,0px)) calc(-6% + var(--dy,0px));rotate:3deg}
+  .step a:hover img{scale:1.04}
+  .skills article:hover .icon{translate:0 -4px;rotate:-8deg;scale:1.14}
+}
+.bio p{text-wrap:pretty}
+@media(max-width:350px){.emblem{width:17%;top:6%}.pair h3{font-size:1.6rem}}
+@media(prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+@media(prefers-reduced-motion:no-preference){
+ .jadeed.arrived .layers path{animation:stack-in .85s cubic-bezier(.17,.74,.25,1) both}
+ .jadeed.arrived .layers path:nth-child(2){animation-delay:.12s}
+ .jadeed.arrived .layers path:nth-child(n+3){animation-delay:.24s}
+ @keyframes stack-in{from{transform:translateY(16px);opacity:0}to{transform:translateY(0);opacity:1}}
+ .layers path{transition:translate .38s ease}
+ .jadeed:hover .layers path:nth-child(n+3){translate:0 -4px}
+ .jadeed:hover .layers path:first-child{translate:0 4px}
+}
